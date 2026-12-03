@@ -10,7 +10,13 @@ from sklearn.metrics import accuracy_score, confusion_matrix, classification_rep
 from sklearn.model_selection import train_test_split
 from sklearn.naive_bayes import MultinomialNB
 
-DATA_PATH = Path(__file__).parent / "data" / "emails.csv"
+APP_DIR = Path(__file__).resolve().parent
+DATA_CANDIDATES = (
+    APP_DIR / "data" / "emails.csv",
+    APP_DIR / "emails.csv",
+    Path("data/emails.csv"),
+    Path("emails.csv"),
+)
 BYLINE = "BY M VENKAT NAIK, LinkedIn, Bytexl"
 
 st.set_page_config(page_title="Naive Bayes Spam Classifier", page_icon="📧", layout="wide")
@@ -18,7 +24,12 @@ st.set_page_config(page_title="Naive Bayes Spam Classifier", page_icon="📧", l
 
 @st.cache_data
 def load_data() -> pd.DataFrame:
-    return pd.read_csv(DATA_PATH)
+    for path in DATA_CANDIDATES:
+        if path.exists():
+            return pd.read_csv(path)
+    raise FileNotFoundError(
+        "Default dataset emails.csv not found. Checked data/emails.csv and emails.csv."
+    )
 
 
 def train(df, test_size, alpha, seed):
